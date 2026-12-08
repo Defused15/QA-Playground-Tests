@@ -28,3 +28,7 @@ updates:
       # Major versions track the Node runtime (.nvmrc); bump them together.
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
+      # typescript-eslint 8 caps its TypeScript peer range below 7; wait for a
+      # release that supports TS 7 and bump both together.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
