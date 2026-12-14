@@ -44,6 +44,19 @@ test('skipped test without steps is ignored', () => {
   assert.deepEqual(checkReport(r), []);
 });
 
+test('flaky test whose failed attempt has no steps passes', () => {
+  const r = report(
+    [
+      {
+        projectName: 'webkit',
+        results: [result('timedOut', []), result('passed')],
+      },
+    ],
+    { expected: 0, flaky: 1 }
+  );
+  assert.deepEqual(checkReport(r), []);
+});
+
 test('failures and empty runs are reported', () => {
   assert.match(checkReport(report([], { expected: 0 })).join(), /No tests ran/);
   assert.match(

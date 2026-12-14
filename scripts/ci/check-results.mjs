@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Gate for a merged Playwright JSON report. Fails when no tests ran, when any
-// test failed, or when an executed test has no test.step (the QA Hub and the
-// report page show steps per test).
+// test failed, or when a passing attempt has no test.step (the QA Hub and the
+// report page show steps per test). Failed attempts are left out: one that
+// times out in a beforeEach hook never reaches a step, and if its retry
+// passes the test is only flaky.
 //
 //   node scripts/ci/check-results.mjs [playwright-report/report.json]
 
@@ -9,14 +11,14 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Results that ran (not skipped) but recorded no test.step. */
+/** Passing results that recorded no test.step. */
 export function testsWithoutSteps(report) {
   const missing = [];
   const walk = (suite) => {
     for (const spec of suite.specs ?? []) {
       for (const test of spec.tests) {
         for (const result of test.results) {
-          if (result.status === 'skipped') continue;
+          if (result.status !== 'passed') continue;
           if ((result.steps ?? []).length === 0) {
             missing.push(
               `${spec.file}:${spec.line} ${spec.title} [${test.projectName}]`
